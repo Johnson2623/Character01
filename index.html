@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>品格教育遊戲</title>
+<style>
+*{box-sizing:border-box}
+body{--dark:#204d39;--paper:#faf7e8;--light:#ffe5a0;margin:0;background:var(--paper);height:100vh;height:100dvh;display:flex;flex-direction:column;color:white;font-family:"Noto Sans TC",system-ui,sans-serif}
+body[data-theme=honesty]{--dark:#1e4a50;--paper:#f0f9f5;--light:#baefe0}
+header{background:var(--dark);flex:none;border-bottom:3px solid var(--light)}
+nav{width:min(94%,880px);margin:auto;display:flex;align-items:center;justify-content:space-between;padding:11px 0;gap:8px}
+label{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;white-space:nowrap}
+svg{width:37px;height:37px;color:var(--light)}
+select{cursor:pointer;color:var(--dark);background:white;border:2px solid var(--light);border-radius:12px;padding:7px 14px;line-height:1.5;font-family:inherit;font-size:17px;font-weight:bold;min-width:270px}
+select:focus-visible{outline:3px solid var(--light);outline-offset:3px}
+main{flex:1;min-height:0}
+iframe{width:100%;height:100%;border:0;display:block}
+[hidden]{display:none}
+@media(max-width:560px){nav{padding:8px 0}label{font-size:14px;gap:5px}select{font-size:15px;min-width:0;padding:6px 4px;flex:1;max-width:220px}svg{width:26px;height:26px}}
+@media(max-width:345px){svg{display:none}}
+</style>
+</head>
+<body>
+<header><nav>
+<label for="subject"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M22 36Q14 30 3 32V13Q13 11 22 18Q31 11 41 13V32Q30 30 22 36Z" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M22 36V18M22 14Q7 12 10 3Q21 2 22 14M23 13Q24 2 35 3Q36 12 23 13" fill="currentColor" stroke="currentColor" stroke-width="2"/></svg>選擇品格主題</label>
+<select id="subject" aria-controls="games">
+<!-- Add a game by giving it a unique value and a relative HTML path. -->
+<option value="diligence" data-file="diligence.html">勤勞品格教育遊戲</option>
+<option value="honesty" data-file="honesty.html">誠實品格教育遊戲</option>
+</select>
+</nav></header>
+<main id="games"></main>
+<script>
+const menu=document.querySelector('#subject'), games=document.querySelector('#games')
+const frames=new Map()
+function activate(){
+ const key=location.hash.slice(1)
+ const item=Array.from(menu.options).find(o=>o.value===key)||menu.options[0]
+ menu.value=item.value
+ document.body.dataset.theme=item.value
+ document.title=item.textContent+'｜品格小學堂'
+ for(const [id,frame] of frames){
+  if(!frame.hidden&&id!==item.value)frame.contentWindow.postMessage('character:pause','*')
+  frame.hidden=id!==item.value
+ }
+ if(!frames.has(item.value)){
+  const frame=document.createElement('iframe')
+  frame.title=item.textContent
+  frame.src=item.dataset.file
+  games.append(frame)
+  frames.set(item.value,frame)
+ }
+}
+menu.addEventListener('change',()=>{location.hash=menu.value;activate()})
+window.addEventListener('hashchange',activate)
+activate()
+</script>
+</body></html>
